@@ -41,7 +41,7 @@ centretracker/
 
 - **Runtime:** Node.js 20 (CommonJS modules)
 - **Browser automation:** Playwright ^1.50.0 (Chromium, headless)
-- **CI:** GitHub Actions (`ubuntu-latest`)
+- **CI:** GitHub Actions (`ubuntu-24.04`)
 - **No transpilation, no bundler, no TypeScript** — plain `.js` files only
 
 ## Key File: `scraper/scraper.js`
@@ -116,7 +116,7 @@ When adding tests:
 | Setting | Value |
 |---|---|
 | Trigger | Cron `0 2,14 * * *` (02:00 and 14:00 UTC daily) + manual `workflow_dispatch` |
-| Runner | `ubuntu-latest` |
+| Runner | `ubuntu-24.04` (pinned; the locked Playwright must support the runner OS) |
 | Node | 20 |
 | Permissions | `contents: write` (to commit the updated JSON) |
 
