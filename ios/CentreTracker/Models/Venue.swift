@@ -1,6 +1,7 @@
 import Foundation
 import CoreLocation
 
+/// The raw value is the slug used in data file names.
 enum Venue: String, CaseIterable, Identifiable {
     case hillcrest
     case britannia
@@ -8,7 +9,7 @@ enum Venue: String, CaseIterable, Identifiable {
     case renfrew
     case kensington
     case killarney
-    case lordByng
+    case lordByng = "lord-byng"
 
     var id: String { rawValue }
 
@@ -24,21 +25,9 @@ enum Venue: String, CaseIterable, Identifiable {
         }
     }
 
-    private var slug: String {
-        switch self {
-        case .hillcrest:   return "hillcrest"
-        case .britannia:   return "britannia"
-        case .templeton:   return "templeton"
-        case .renfrew:     return "renfrew"
-        case .kensington:  return "kensington"
-        case .killarney:   return "killarney"
-        case .lordByng:    return "lord-byng"
-        }
-    }
-
     func activityURL(activity: String) -> URL {
-        guard let url = URL(string: "https://raw.githubusercontent.com/vipteryx/centretracker/main/data/\(activity)/\(slug).json") else {
-            preconditionFailure("Invalid URL for activity \(activity) venue \(slug)")
+        guard let url = URL(string: "https://raw.githubusercontent.com/vipteryx/centretracker/main/data/\(activity)/\(rawValue).json") else {
+            preconditionFailure("Invalid URL for activity \(activity) venue \(rawValue)")
         }
         return url
     }
@@ -67,5 +56,18 @@ enum Venue: String, CaseIterable, Identifiable {
         case .killarney:   return CLLocationCoordinate2D(latitude: 49.2270, longitude: -123.0457)
         case .lordByng:    return CLLocationCoordinate2D(latitude: 49.2618, longitude: -123.1887)
         }
+    }
+
+    var appleMapsURL: URL? {
+        var components = URLComponents(string: "https://maps.apple.com/")
+        components?.queryItems = [
+            URLQueryItem(name: "daddr", value: "\(coordinate.latitude),\(coordinate.longitude)"),
+            URLQueryItem(name: "q", value: address),
+        ]
+        return components?.url
+    }
+
+    var googleMapsURL: URL? {
+        URL(string: "https://www.google.com/maps/dir/?api=1&destination=\(coordinate.latitude),\(coordinate.longitude)")
     }
 }

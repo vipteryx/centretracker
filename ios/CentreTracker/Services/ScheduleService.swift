@@ -1,10 +1,12 @@
 import Foundation
+import Observation
 
 @Observable
 @MainActor
 final class ScheduleService {
     private(set) var poolTimes: PoolTimes?
     private(set) var isLoading = false
+    /// The last load's failure; cleared by the next successful load.
     private(set) var error: Error?
 
     private let venue: Venue
@@ -13,35 +15,27 @@ final class ScheduleService {
         self.venue = venue
     }
 
+    /// Fetches the latest schedule, keeping the previous one if the fetch fails.
+    /// Does nothing if a load is already running.
     func load() async {
+        guard !isLoading else { return }
         isLoading = true
-        error = nil
+        defer { isLoading = false }
         do {
             poolTimes = try await fetch()
+            error = nil
         } catch {
+            // Leaving the screen cancels the load; that isn't a failure worth showing.
+            guard !Task.isCancelled else { return }
             self.error = error
         }
-        isLoading = false
     }
 
     private func fetch() async throws -> PoolTimes {
-        let (data, _) = try await URLSession.shared.data(from: venue.poolTimesURL)
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .custom { decoder in
-            let container = try decoder.singleValueContainer()
-            let str = try container.decode(String.self)
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            guard let date = formatter.date(from: str) else {
-                throw DecodingError.dataCorrupted(
-                    DecodingError.Context(
-                        codingPath: decoder.codingPath,
-                        debugDescription: "Invalid ISO 8601 date: \(str)"
-                    )
-                )
-            }
-            return date
+        let (data, response) = try await URLSession.shared.data(from: venue.poolTimesURL)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw URLError(.badServerResponse)
         }
-        return try decoder.decode(PoolTimes.self, from: data)
+        return try PoolTimes(json: data)
     }
 }

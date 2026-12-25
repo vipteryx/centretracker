@@ -143,4 +143,34 @@ final class PoolStatusTests: XCTestCase {
         let pool = week([("2026-11-16", "Monday", [s("Lengths", "6:00 AM - 8:59 PM")])])
         XCTAssertEqual(pool.status(now: at("2026-11-15", 22)), .closed(nextLabel: "Mon 6 AM"))
     }
+
+    // MARK: - Decoding and formatting
+
+    func testDecodesScrapedJSON() throws {
+        let json = """
+        {"lastUpdated": "2026-11-16T09:14:33.210Z",
+         "weekRange": {"start": "2026-11-15", "end": "2026-11-21"},
+         "days": [{"date": "2026-11-15", "dayOfWeek": "Sunday", "sessions": [
+           {"name": "Lengths", "time": "6:00 AM - 8:59 PM", "location": "Hillcrest Pool"}]}]}
+        """
+        let pool = try PoolTimes(json: Data(json.utf8))
+        XCTAssertEqual(pool.lastUpdated.timeIntervalSince1970, 1_794_820_473.21, accuracy: 0.001)
+        XCTAssertEqual(pool.days.first?.sessions.first?.location, "Hillcrest Pool")
+    }
+
+    func testSessionTimeLabels() {
+        XCTAssertEqual(s("Lengths", "6:15 AM - 8:59 PM").startTimeLabel, "6:15 AM")
+        XCTAssertEqual(s("Lengths", "6:15 AM - 8:59 PM").endTimeLabel, "9 PM")
+        XCTAssertEqual(s("Lengths", "All day").startTimeLabel, "All day")
+    }
+
+    func testMidnightEndRoundsToTwelveAM() {
+        XCTAssertEqual(s("Lengths", "8:00 PM - 11:59 PM").endTimeLabel, "12 AM")
+    }
+
+    func testOtherDaysFollowTodayOrFallBackToWholeWeek() {
+        let pool = week([("2026-11-12", "Thursday", []), ("2026-11-13", "Friday", []), ("2026-11-14", "Saturday", [])])
+        XCTAssertEqual(pool.otherDays(for: at("2026-11-13", 9)).map(\.date), ["2026-11-14"])
+        XCTAssertEqual(pool.otherDays(for: at("2026-12-01", 9)).count, 3)
+    }
 }

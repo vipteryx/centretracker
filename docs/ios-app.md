@@ -39,20 +39,15 @@ enum Venue: String, CaseIterable, Identifiable { ... }
 
 - **`CaseIterable`** — allows the app to iterate all venues automatically (e.g., `Venue.allCases` to build a list).
 - **`Identifiable`** — allows SwiftUI `List` and `ForEach` to use a `Venue` value directly as a list item without a separate `id` parameter.
-- **`String` raw value** — stores the internal identifier for each case.
+- **`String` raw value** — the data file slug for each case.
 
 ### `displayName`
 
 A computed property that returns the human-readable name shown in the UI (e.g., `"Hillcrest"`, `"Lord Byng"`).
 
-### `slug` (private)
+### Raw value (slug)
 
-Maps enum cases to the hyphenated filename slugs used in data URLs:
-
-| Case | Slug |
-|---|---|
-| `lordByng` | `"lord-byng"` |
-| All others | Same as raw value |
+The raw value is the filename slug used in data URLs. It matches the case name except `lordByng`, which is `"lord-byng"`.
 
 ### `activityURL(activity:)`
 
@@ -60,7 +55,7 @@ Constructs the URL to a venue's JSON data file on GitHub:
 
 ```swift
 func activityURL(activity: String) -> URL {
-    URL(string: "https://raw.githubusercontent.com/vipteryx/centretracker/main/data/\(activity)/\(slug).json")!
+    URL(string: "https://raw.githubusercontent.com/vipteryx/centretracker/main/data/\(activity)/\(rawValue).json")!
 }
 ```
 
@@ -78,15 +73,15 @@ A convenience property that calls `activityURL(activity: "pool")`. This is the U
 
 ---
 
-## Codable Data Models (`PoolTimes`)
+## Data Models (`PoolTimes`)
 
-These `Codable` structs map directly to the JSON schema produced by the scraper.
+These `Decodable` structs map directly to the JSON schema produced by the scraper.
 
 ### `PoolTimes`
 
 ```swift
-struct PoolTimes: Codable {
-    let lastUpdated: String
+struct PoolTimes: Decodable {
+    let lastUpdated: Date
     let weekRange: WeekRange
     let days: [Day]
 }
@@ -95,7 +90,7 @@ struct PoolTimes: Codable {
 ### `WeekRange`
 
 ```swift
-struct WeekRange: Codable {
+struct WeekRange: Decodable {
     let start: String
     let end: String
 }
@@ -104,7 +99,7 @@ struct WeekRange: Codable {
 ### `Day`
 
 ```swift
-struct Day: Codable {
+struct Day: Decodable, Identifiable {
     let date: String
     let dayOfWeek: String
     let sessions: [Session]
@@ -114,15 +109,14 @@ struct Day: Codable {
 ### `Session`
 
 ```swift
-struct Session: Codable {
+struct Session: Decodable, Identifiable {
     let name: String
     let time: String
-    let location: String?
-    let status: String?
+    let location: String
 }
 ```
 
-`location` and `status` are optional because not all sessions in the source data include them.
+`location` is always present but can be empty. `PoolTimes(json:)` decodes a file, including the fractional-second `lastUpdated`.
 
 ---
 
@@ -143,7 +137,6 @@ Sessions with an empty time, or "bulkhead" or "closed" in the name, are not list
 - **`.open([ActiveRun])`** — one run per swimmable kind on now, Lengths first. A run's end merges sessions of that kind that overlap or follow on within a minute (10:59 → 11:00), so "until" is when the current block ends, not the last session of the day.
 - **`.closed(nextLabel:)`** — the earliest swimmable start later today ("8 PM"), else on a later day in the data ("Fri 6:30 AM"), else `nil`.
 - **`.outOfDate`** — today isn't in the data and the data isn't entirely in the future.
-- **`.unknown`** — data not loaded.
 
 Covered by `ios/CentreTrackerTests/PoolStatusTests.swift` (run with `xcodebuild test -scheme CentreTracker`).
 
@@ -155,8 +148,9 @@ Covered by `ios/CentreTrackerTests/PoolStatusTests.swift` (run with `xcodebuild 
 
 - Uses Swift's `URLSession` with `async/await`.
 - Calls `poolTimesURL` on the provided `Venue` to build the request URL.
-- Decodes the response body into a `PoolTimes` struct using `JSONDecoder`.
-- Throws on network errors or decoding failures; callers handle errors via `do/catch` or `.task { }`.
+- Decodes the response body with `PoolTimes(json:)`; any status other than 200 is an error.
+- `load()` never throws: failures land in `error`, and the last good `poolTimes` is kept.
+- `VenueListView` owns one service per venue and passes it to `VenueScheduleView`, so the schedule shows at once and refreshes in the background.
 
 ---
 
@@ -168,16 +162,15 @@ The root view of the app. Displays a card for each of the 7 venues using `Venue.
 
 - **Open:** one line per kind on now, e.g. "● Lengths until 9 PM".
 - **Closed:** "● Closed until 8 PM" in the same style, with a red dot; just "● Closed" if nothing is coming up.
-- **Out of date / Unknown / Unavailable:** a pill only.
+- **Out of date / Unavailable / loading ("…"):** a pill only.
 - A footer shows when the data was last updated (the oldest venue's scrape time).
 
 ### `VenueScheduleView`
 
 Displays the full weekly pool schedule for a selected venue.
 
-- Calls `ScheduleService` in a `.task` modifier when the view appears.
-- Shows a loading indicator while the fetch is in progress.
-- Shows an error message if the fetch fails.
+- Uses the list's `ScheduleService` and refreshes it in a `.task` modifier when the view appears.
+- Shows a loading indicator or an error message only when there is no schedule to show yet.
 - On success, renders a section per day using the `days` array from `PoolTimes`.
 - Each section header shows the day of the week and date; each row is a `SessionRowView`.
 - The "Updated …" time is the footer of the last section, so it never overlaps rows.
@@ -186,9 +179,9 @@ Displays the full weekly pool schedule for a selected venue.
 
 Renders a single pool session as a horizontal row:
 
-- Left side: session time (e.g., `"6:00 AM - 8:29 AM"`)
-- Right side: session name (e.g., `"Length Swim (3 lanes x 25m)"`)
-- Optional location subtitle if `location` is present
+- Left side: start time over end time (e.g., `6 AM` / `8:30 AM`)
+- Middle: session name (e.g., `"Length Swim (3 lanes x 25m)"`)
+- Right side: location, if not empty
 
 ---
 
@@ -216,6 +209,5 @@ let url = venue.activityURL(activity: "gym")
 ```
 
 Adding a new venue requires:
-1. A new case in the `Venue` enum.
-2. An entry in `displayName`.
-3. A slug entry in `slug` (if it differs from the raw value).
+1. A new case in the `Venue` enum, with the slug as its raw value.
+2. Entries in `displayName`, `address` and `coordinate`.

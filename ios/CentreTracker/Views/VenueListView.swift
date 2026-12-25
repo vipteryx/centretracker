@@ -35,12 +35,12 @@ struct VenueListView: View {
             .navigationTitle("Vancouver Pools")
             .navigationBarTitleDisplayMode(.large)
             .navigationDestination(for: Venue.self) { venue in
-                VenueScheduleView(venue: venue)
+                VenueScheduleView(venue: venue, service: services[venue]!)
             }
         }
         .task { await loadAll() }
         .task {
-            while true {
+            while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(60))
                 now = .now
             }
@@ -54,7 +54,7 @@ struct VenueListView: View {
 
     private func loadAll() async {
         await withTaskGroup(of: Void.self) { group in
-            for (_, service) in services {
+            for service in services.values {
                 group.addTask { await service.load() }
             }
         }
@@ -68,52 +68,35 @@ private struct VenueCardRow: View {
     let service: ScheduleService
     let now: Date
 
-    private var status: PoolStatus {
-        service.poolTimes?.status(now: now) ?? .unknown
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(venue.displayName)
                 .font(.headline)
                 .foregroundStyle(.primary)
-            switch displayStatus {
-            case .open(let runs):
-                ForEach(runs, id: \.kind) { run in
-                    StatusLine(color: .green, title: run.kind.label, detail: "until \(run.untilLabel)")
-                }
-            case .closed(let nextLabel):
-                StatusLine(color: .red, title: "Closed", detail: nextLabel.map { "until \($0)" })
-            default:
-                statusBadge
-            }
+            statusContent
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    /// Status to draw, or nil while loading / after a failed first load.
-    private var displayStatus: PoolStatus? {
-        guard service.poolTimes != nil else { return nil }
-        return status
-    }
-
     @ViewBuilder
-    private var statusBadge: some View {
-        if service.isLoading && service.poolTimes == nil {
-            StatusPill(label: "…", color: .secondary)
-        } else if service.error != nil && service.poolTimes == nil {
-            StatusPill(label: "Unavailable", color: .secondary)
-        } else {
-            switch status {
-            case .open, .closed:
-                EmptyView()
+    private var statusContent: some View {
+        if let poolTimes = service.poolTimes {
+            switch poolTimes.status(now: now) {
+            case .open(let runs):
+                ForEach(runs, id: \.kind) { run in
+                    StatusLine(color: .green, title: run.kind.label, detail: "until \(run.untilLabel)")
+                }
+            case .closed(let nextLabel):
+                StatusLine(color: .red, title: "Closed", detail: nextLabel.map { "until \($0)" })
             case .outOfDate:
                 StatusPill(label: "Out of date", color: .orange)
-            case .unknown:
-                StatusPill(label: "Unknown", color: .secondary)
             }
+        } else if service.error != nil && !service.isLoading {
+            StatusPill(label: "Unavailable", color: .secondary)
+        } else {
+            StatusPill(label: "…", color: .secondary)
         }
     }
 }

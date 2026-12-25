@@ -164,7 +164,7 @@ Each `<venue>.json` contains the schedule. Alongside it the scraper auto-writes 
 1. Add a new constants block (`URL_*`, `OUTPUT_PATH_*`) in `scraper/scraper.js`. Use `"data/pool/<slug>.json"` for pool output.
 2. Add the new calls to the `Promise.all([...])` block.
 3. Add a venue card to `index.html` with `loadVenue("data/pool/<slug>.json", "<key>")`.
-4. Add a new `Venue` case to `ios/CentreTracker/Models/Venue.swift` with a `slug` returning `"<slug>"`.
+4. Add a new `Venue` case to `ios/CentreTracker/Models/Venue.swift` with `"<slug>"` as its raw value.
 5. The CI workflow commits all of `data/` automatically — no workflow change needed.
 
 ## Adding a New Activity

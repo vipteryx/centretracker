@@ -1,24 +1,36 @@
 import Foundation
 
-struct PoolTimes: Codable {
+struct PoolTimes: Decodable {
     let lastUpdated: Date
     let weekRange: WeekRange
     let days: [Day]
 }
 
-struct WeekRange: Codable {
+extension PoolTimes {
+    /// Decodes a scraped `<venue>.json`; dates have fractional seconds ("2026-11-16T09:14:33.210Z").
+    init(json: Data) throws {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let string = try decoder.singleValueContainer().decode(String.self)
+            return try Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(string)
+        }
+        self = try decoder.decode(PoolTimes.self, from: json)
+    }
+}
+
+struct WeekRange: Decodable {
     let start: String
     let end: String
 }
 
-struct Day: Codable, Identifiable {
+struct Day: Decodable, Identifiable {
     var id: String { date }
     let date: String
     let dayOfWeek: String
     let sessions: [Session]
 }
 
-struct Session: Codable, Identifiable {
+struct Session: Decodable, Identifiable {
     var id: String { name + time }
     let name: String
     let time: String
@@ -72,8 +84,6 @@ enum PoolStatus: Equatable {
     case closed(nextLabel: String?)
     /// The scraped week no longer covers today.
     case outOfDate
-    /// Data not loaded.
-    case unknown
 }
 
 // MARK: - Session extensions
@@ -87,13 +97,17 @@ extension Session {
 
     var kind: SessionKind { SessionKind(name: name) }
 
+    private var timeParts: [String] {
+        time.components(separatedBy: " - ").map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+
     /// Parses "6:00 AM - 8:00 AM" → (start, end) minutes since midnight.
     /// Returns nil for empty or malformed time strings.
     var parsedTimeRange: (start: Int, end: Int)? {
-        let parts = time.components(separatedBy: " - ")
+        let parts = timeParts
         guard parts.count == 2,
-              let start = parseSessionTime(parts[0].trimmingCharacters(in: .whitespaces)),
-              let end = parseSessionTime(parts[1].trimmingCharacters(in: .whitespaces))
+              let start = parseSessionTime(parts[0]),
+              let end = parseSessionTime(parts[1])
         else { return nil }
         return (start, end)
     }
@@ -104,23 +118,26 @@ extension Session {
     }
 
     /// The start-time portion only, rounded for display, e.g. "6:00 AM"
-    var startTimeLabel: String {
-        let raw = time.components(separatedBy: " - ").first?.trimmingCharacters(in: .whitespaces) ?? time
-        guard let minutes = parseSessionTime(raw) else { return raw }
-        return formatSessionMinutes(minutes)
-    }
+    var startTimeLabel: String { displayTime(timeParts.first ?? time) }
 
     /// The end-time portion only, rounded for display, e.g. "8:00 AM"
-    var endTimeLabel: String {
-        let raw = time.components(separatedBy: " - ").last?.trimmingCharacters(in: .whitespaces) ?? time
-        guard let minutes = parseSessionTime(raw) else { return raw }
-        return formatSessionMinutes(minutes)
+    var endTimeLabel: String { displayTime(timeParts.last ?? time) }
+
+    /// Falls back to the raw text when it can't be parsed.
+    private func displayTime(_ raw: String) -> String {
+        parseSessionTime(raw).map(formatSessionMinutes) ?? raw
     }
 }
 
 // MARK: - Day extensions
 
 extension Day {
+    /// "Nov 12", or the raw date string if it can't be parsed.
+    var shortDateLabel: String {
+        guard let parsed = dayKeyFormatter.date(from: date) else { return date }
+        return parsed.formatted(.dateTime.month(.abbreviated).day())
+    }
+
     var listedSessions: [Session] { sessions.filter(\.isListed) }
 
     private var swimmableRanges: [(kind: SessionKind, start: Int, end: Int)] {
@@ -157,40 +174,55 @@ extension Day {
 
 // MARK: - PoolTimes extensions
 
-private func dayKey(_ date: Date) -> String {
+/// Matches `Day.date`, e.g. "2026-11-12", whatever the device's locale or calendar.
+private let dayKeyFormatter: DateFormatter = {
     let fmt = DateFormatter()
     fmt.calendar = Calendar(identifier: .gregorian)
     fmt.locale = Locale(identifier: "en_US_POSIX")
     fmt.dateFormat = "yyyy-MM-dd"
-    return fmt.string(from: date)
+    return fmt
+}()
+
+/// Minutes since local midnight.
+func minutesSinceMidnight(_ date: Date) -> Int {
+    let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+    return (c.hour ?? 0) * 60 + (c.minute ?? 0)
 }
 
 extension PoolTimes {
+    private func todayIndex(for date: Date) -> Int? {
+        let key = dayKeyFormatter.string(from: date)
+        return days.firstIndex { $0.date == key }
+    }
+
     func today(for date: Date = .now) -> Day? {
-        let key = dayKey(date)
-        return days.first { $0.date == key }
+        todayIndex(for: date).map { days[$0] }
+    }
+
+    /// The days after today, or every day when today isn't in the data.
+    func otherDays(for date: Date = .now) -> ArraySlice<Day> {
+        guard let index = todayIndex(for: date) else { return days[...] }
+        return days[(index + 1)...]
     }
 
     func status(now: Date = .now) -> PoolStatus {
-        let cal = Calendar.current
-        let nowMinutes = cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now)
-        let todayKey = dayKey(now)
+        let nowMinutes = minutesSinceMidnight(now)
 
-        guard let todayIndex = days.firstIndex(where: { $0.date == todayKey }) else {
+        guard let today = self.today(for: now) else {
             // Today isn't in the data. If the whole week is still ahead, point at it;
             // otherwise the data is stale.
+            let todayKey = dayKeyFormatter.string(from: now)
             guard !days.isEmpty, days.allSatisfy({ $0.date > todayKey }) else { return .outOfDate }
             return .closed(nextLabel: nextOpening(in: days[...]))
         }
 
-        let today = days[todayIndex]
         let runs = today.activeRuns(at: nowMinutes)
         if !runs.isEmpty { return .open(runs) }
 
         if let next = today.nextSwimmableStart(after: nowMinutes) {
             return .closed(nextLabel: formatSessionMinutes(next))
         }
-        return .closed(nextLabel: nextOpening(in: days[(todayIndex + 1)...]))
+        return .closed(nextLabel: nextOpening(in: otherDays(for: now)))
     }
 
     /// "Mon 6 AM" for the first future day with a swimmable session.
@@ -223,7 +255,7 @@ private func parseSessionTime(_ s: String) -> Int? {
 }
 
 func formatSessionMinutes(_ totalMinutes: Int) -> String {
-    let total = roundMinutes(totalMinutes)
+    let total = roundMinutes(totalMinutes) % (24 * 60)
     let h = total / 60
     let m = total % 60
     let period = h >= 12 ? "PM" : "AM"
