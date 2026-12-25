@@ -1,38 +1,23 @@
 {
-  "lastUpdated": "2026-11-16T09:14:33.210Z",
+  "lastUpdated": "2026-12-25T08:08:08.775Z",
   "weekRange": {
-    "start": "2026-11-15",
-    "end": "2026-11-21"
+    "start": "2026-12-20",
+    "end": "2026-12-26"
   },
   "days": [
     {
-      "date": "2026-11-15",
+      "date": "2026-12-20",
       "dayOfWeek": "Sunday",
       "sessions": [
-        {
-          "name": "Length Swim (25m)",
-          "location": "Hillcrest Pool",
-          "time": "6:00 AM - 8:59 PM"
-        },
-        {
-          "name": "Dive Tank",
-          "location": "Hillcrest Pool",
-          "time": "6:00 AM - 6:59 AM"
-        },
         {
           "name": "Public Swim",
           "location": "Hillcrest Leisure Pool",
           "time": "9:00 AM - 8:59 PM"
-        },
-        {
-          "name": "Dive Tank",
-          "location": "Hillcrest Pool",
-          "time": "10:30 AM - 6:59 PM"
         }
       ]
     },
     {
-      "date": "2026-11-16",
+      "date": "2026-12-21",
       "dayOfWeek": "Monday",
       "sessions": [
         {
@@ -48,11 +33,16 @@
       ]
     },
     {
-      "date": "2026-11-17",
+      "date": "2026-12-22",
       "dayOfWeek": "Tuesday",
       "sessions": [
         {
           "name": "Length Swim (25m)",
+          "location": "Hillcrest Pool",
+          "time": "6:00 AM - 8:59 PM"
+        },
+        {
+          "name": "Multi-Use",
           "location": "Hillcrest Pool",
           "time": "6:00 AM - 8:59 PM"
         },
@@ -64,7 +54,7 @@
       ]
     },
     {
-      "date": "2026-11-18",
+      "date": "2026-12-23",
       "dayOfWeek": "Wednesday",
       "sessions": [
         {
@@ -80,8 +70,40 @@
       ]
     },
     {
-      "date": "2026-11-19",
+      "date": "2026-12-24",
       "dayOfWeek": "Thursday",
+      "sessions": [
+        {
+          "name": "Length Swim (25m)",
+          "location": "Hillcrest Pool",
+          "time": "6:00 AM - 4:59 PM"
+        },
+        {
+          "name": "Multi-Use",
+          "location": "Hillcrest Pool",
+          "time": "6:00 AM - 4:59 PM"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "dayOfWeek": "Friday",
+      "sessions": [
+        {
+          "name": "Length Swim (25m)",
+          "location": "Hillcrest Pool",
+          "time": "10:00 AM - 1:59 PM"
+        },
+        {
+          "name": "Multi-Use",
+          "location": "Hillcrest Pool",
+          "time": "10:00 AM - 1:59 PM"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "dayOfWeek": "Saturday",
       "sessions": [
         {
           "name": "Length Swim (25m)",
@@ -89,34 +111,7 @@
           "time": "6:00 AM - 8:59 PM"
         },
         {
-          "name": "Public Swim",
-          "location": "Hillcrest Leisure Pool",
-          "time": "9:30 AM - 8:59 PM"
-        }
-      ]
-    },
-    {
-      "date": "2026-11-20",
-      "dayOfWeek": "Friday",
-      "sessions": [
-        {
-          "name": "Length Swim (50m)",
-          "location": "Hillcrest Pool",
-          "time": "6:00 AM - 8:59 PM"
-        },
-        {
-          "name": "Public Swim",
-          "location": "Hillcrest Leisure Pool",
-          "time": "9:30 AM - 8:59 PM"
-        }
-      ]
-    },
-    {
-      "date": "2026-11-21",
-      "dayOfWeek": "Saturday",
-      "sessions": [
-        {
-          "name": "Length Swim (50m)",
+          "name": "Multi-Use",
           "location": "Hillcrest Pool",
           "time": "6:00 AM - 8:59 PM"
         },
