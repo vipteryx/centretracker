@@ -11,7 +11,7 @@
 
 A native SwiftUI companion app that reads pool schedule JSON directly from the GitHub repository and displays the weekly session schedule for each of the 7 monitored community centre pools.
 
-There is no backend or dedicated API — the app fetches the same JSON files that the web app uses, served via GitHub's raw content CDN.
+There is no backend or dedicated API — the app fetches the JSON files the scraper commits, served via GitHub's raw content CDN.
 
 ---
 
