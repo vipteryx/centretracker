@@ -130,3 +130,4 @@ npm start
 | 2026-12-25 08:07:04 | Fix scrape workflow: pin runner to ubuntu-24.04; ubuntu-latest moved to 26.04, which Playwright 1.58.2 does not support (every run failed since 2026-11-16) |
 | 2026-12-28 10:00:34 | iOS: days the scraper leaves out (no sessions) show as closed instead of "Out of date"; "Pool Closure" and "Facility Closure" entries no longer listed as sessions; 3 more unit tests; docs/ios-app.md updated |
 | 2026-12-28 16:21:42 | Delete the web app (index.html, docs/web-app.md, .claude/launch.json); the iOS app is the only client. Web app parity follow-up dropped from todo.txt |
+| 2026-12-28 18:22:51 | Remove unused scraper leftovers data/debug-page.html and data/debug-api-responses.json |
