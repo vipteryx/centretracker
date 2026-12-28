@@ -116,7 +116,7 @@ struct Session: Decodable, Identifiable {
 }
 ```
 
-`location` is always present but can be empty. `PoolTimes(json:)` decodes a file, including the fractional-second `lastUpdated`.
+`location` is always present but can be empty. `PoolTimes(json:)` decodes a file, including the fractional-second `lastUpdated`. The scraper leaves out days with no sessions, so it also adds those back as empty days (`fillingMissingDays()`), making whole Sunday–Saturday weeks; they show as closed.
 
 ---
 
@@ -130,7 +130,7 @@ Each session has a `kind` (`SessionKind`), from its name, case-insensitive, firs
 | `publicSwim` | "public" or "free swim" | Yes |
 | `other` | anything else (lessons, aquafit, dive tank, …) | No |
 
-Sessions with an empty time, or "bulkhead" or "closed" in the name, are not listed at all (`Session.isListed`).
+Sessions with an empty time, or "bulkhead", "closed" or "closure" in the name, are not listed at all (`Session.isListed`).
 
 `PoolTimes.status(now:)` returns a `PoolStatus`:
 

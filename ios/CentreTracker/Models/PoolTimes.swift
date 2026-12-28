@@ -14,7 +14,33 @@ extension PoolTimes {
             let string = try decoder.singleValueContainer().decode(String.self)
             return try Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(string)
         }
-        self = try decoder.decode(PoolTimes.self, from: json)
+        self = try decoder.decode(PoolTimes.self, from: json).fillingMissingDays()
+    }
+
+    /// The scraper leaves out days with no sessions and takes `weekRange` from the days it
+    /// found, so a closed day looks like missing data. Adds those days, with no sessions, to
+    /// make whole Sunday–Saturday weeks (what the source calendar covers).
+    func fillingMissingDays() -> PoolTimes {
+        let calendar = Calendar(identifier: .gregorian)
+        let dates = days.compactMap { dayKeyFormatter.date(from: $0.date) }
+        guard dates.count == days.count, let first = dates.min(), let last = dates.max(),
+              var date = calendar.date(byAdding: .day, value: 1 - calendar.component(.weekday, from: first), to: first),
+              let end = calendar.date(byAdding: .day, value: 7 - calendar.component(.weekday, from: last), to: last)
+        else { return self }
+
+        var filled: [Day] = []
+        while date <= end {
+            let key = dayKeyFormatter.string(from: date)
+            let weekday = dayKeyFormatter.weekdaySymbols[calendar.component(.weekday, from: date) - 1]
+            filled.append(days.first { $0.date == key } ?? Day(date: key, dayOfWeek: weekday, sessions: []))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { return self }
+            date = next
+        }
+        return PoolTimes(
+            lastUpdated: lastUpdated,
+            weekRange: WeekRange(start: filled[0].date, end: filled[filled.count - 1].date),
+            days: filled
+        )
     }
 }
 
@@ -89,10 +115,10 @@ enum PoolStatus: Equatable {
 // MARK: - Session extensions
 
 extension Session {
-    /// Shown in the schedule: excludes sessions with empty time, "bulkhead" or "closed" in name.
+    /// Shown in the schedule: excludes sessions with empty time, or "bulkhead", "closed" or "closure" in name.
     var isListed: Bool {
         let lower = name.lowercased()
-        return !time.isEmpty && !lower.contains("bulkhead") && !lower.contains("closed")
+        return !time.isEmpty && !["bulkhead", "closed", "closure"].contains { lower.contains($0) }
     }
 
     var kind: SessionKind { SessionKind(name: name) }

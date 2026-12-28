@@ -79,8 +79,39 @@ final class PoolStatusTests: XCTestCase {
         let pool = week([("2026-11-12", "Thursday", [
             s("Lengths - Bulkhead", "6:00 AM - 8:59 AM"),
             s("Pool Closed", "6:00 AM - 8:59 AM"),
+            s("Pool Closure", "6:30 AM - 8:59 PM"),
+            s("Facility Closure", "6:30 AM - 8:59 PM"),
         ])])
         XCTAssertEqual(pool.status(now: at("2026-11-12", 7)), .closed(nextLabel: nil))
+        XCTAssertEqual(pool.days[0].listedSessions.count, 0)
+    }
+
+    // MARK: - Days the scraper left out
+
+    func testDayMissingFromScrapedWeekIsClosed() {
+        // Kensington, week of Sun 2026-12-27: nothing on Mon 28 or Fri 1.
+        let swim = [s("Public Swim", "1:00 PM - 3:59 PM")]
+        let pool = week([("2026-12-27", "Sunday", swim), ("2026-12-29", "Tuesday", swim),
+                         ("2026-12-30", "Wednesday", swim), ("2026-12-31", "Thursday", swim),
+                         ("2027-01-02", "Saturday", swim)]).fillingMissingDays()
+        XCTAssertEqual(pool.days.count, 7)
+        XCTAssertEqual(pool.days[1].dayOfWeek, "Monday")
+        XCTAssertEqual(pool.status(now: at("2026-12-28", 10)), .closed(nextLabel: "Tue 1 PM"))
+        XCTAssertEqual(pool.status(now: at("2027-01-01", 10)), .closed(nextLabel: "Sat 1 PM"))
+        XCTAssertEqual(pool.status(now: at("2027-01-03", 10)), .outOfDate)
+    }
+
+    func testDaysMissingFromEndsOfWeekAreClosed() {
+        // Kensington, week of Sun 2026-12-20, stopped at Thu 24.
+        let pool = week([("2026-12-21", "Monday", []), ("2026-12-24", "Thursday", [])]).fillingMissingDays()
+        XCTAssertEqual(pool.weekRange.start, "2026-12-20")
+        XCTAssertEqual(pool.weekRange.end, "2026-12-26")
+        XCTAssertEqual(pool.status(now: at("2026-12-25", 10)), .closed(nextLabel: nil))
+        XCTAssertEqual(pool.status(now: at("2026-12-27", 10)), .outOfDate)
+    }
+
+    func testEmptyDataStaysEmpty() {
+        XCTAssertTrue(week([]).fillingMissingDays().days.isEmpty)
     }
 
     // MARK: - R2.3 run ends
@@ -156,6 +187,7 @@ final class PoolStatusTests: XCTestCase {
         let pool = try PoolTimes(json: Data(json.utf8))
         XCTAssertEqual(pool.lastUpdated.timeIntervalSince1970, 1_794_820_473.21, accuracy: 0.001)
         XCTAssertEqual(pool.days.first?.sessions.first?.location, "Hillcrest Pool")
+        XCTAssertEqual(pool.days.count, 7)
     }
 
     func testSessionTimeLabels() {
