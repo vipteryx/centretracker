@@ -1,12 +1,12 @@
 {
-  "lastUpdated": "2026-11-16T09:14:33.559Z",
+  "lastUpdated": "2026-12-28T09:47:31.823Z",
   "weekRange": {
-    "start": "2026-11-15",
-    "end": "2026-11-21"
+    "start": "2026-12-27",
+    "end": "2027-01-02"
   },
   "days": [
     {
-      "date": "2026-11-15",
+      "date": "2026-12-27",
       "dayOfWeek": "Sunday",
       "sessions": [
         {
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "date": "2026-11-16",
+      "date": "2026-12-28",
       "dayOfWeek": "Monday",
       "sessions": [
         {
@@ -41,44 +41,19 @@
           "time": "6:30 AM - 9:00 AM"
         },
         {
-          "name": "Aquafit - Shallow Moderate",
-          "location": "Templeton Pool",
-          "time": "9:30 AM - 10:29 AM"
-        },
-        {
-          "name": "Public Swim -- Main Tank",
-          "location": "Templeton Pool",
-          "time": "10:30 AM - 12:00 PM"
-        },
-        {
-          "name": "Lengths",
-          "location": "Templeton Pool",
-          "time": "12:00 PM - 1:00 PM"
-        },
-        {
-          "name": "Public Swim -- Main Tank",
-          "location": "Templeton Pool",
-          "time": "1:00 PM - 4:00 PM"
-        },
-        {
           "name": "Public Swim - Teach Pool",
           "location": "Templeton Pool",
-          "time": "1:00 PM - 3:00 PM"
-        },
-        {
-          "name": "Lessons (1 Lane only)",
-          "location": "Templeton Pool",
-          "time": "3:30 PM - 7:59 PM"
+          "time": "11:00 AM - 2:00 PM"
         },
         {
           "name": "Public Swim -- Main Tank",
           "location": "Templeton Pool",
-          "time": "8:00 PM - 9:30 PM"
+          "time": "11:00 AM - 2:00 PM"
         }
       ]
     },
     {
-      "date": "2026-11-17",
+      "date": "2026-12-29",
       "dayOfWeek": "Tuesday",
       "sessions": [
         {
@@ -104,7 +79,7 @@
         {
           "name": "Public Swim -- Main Tank",
           "location": "Templeton Pool",
-          "time": "1:00 PM - 4:00 PM"
+          "time": "1:00 PM - 9:30 PM"
         },
         {
           "name": "Public Swim - Teach Pool",
@@ -112,19 +87,14 @@
           "time": "1:00 PM - 3:00 PM"
         },
         {
-          "name": "Lessons (1 Lane only)",
+          "name": "Public Swim - Teach Pool",
           "location": "Templeton Pool",
-          "time": "3:30 PM - 7:59 PM"
-        },
-        {
-          "name": "Public Swim -- Main Tank",
-          "location": "Templeton Pool",
-          "time": "8:00 PM - 9:30 PM"
+          "time": "5:00 PM - 8:00 PM"
         }
       ]
     },
     {
-      "date": "2026-11-18",
+      "date": "2026-12-30",
       "dayOfWeek": "Wednesday",
       "sessions": [
         {
@@ -150,7 +120,7 @@
         {
           "name": "Public Swim -- Main Tank",
           "location": "Templeton Pool",
-          "time": "1:00 PM - 4:00 PM"
+          "time": "1:00 PM - 9:30 PM"
         },
         {
           "name": "Public Swim - Teach Pool",
@@ -158,19 +128,14 @@
           "time": "1:00 PM - 3:00 PM"
         },
         {
-          "name": "Lessons (1 Lane only)",
+          "name": "Public Swim - Teach Pool",
           "location": "Templeton Pool",
-          "time": "3:30 PM - 7:59 PM"
-        },
-        {
-          "name": "Public Swim -- Main Tank",
-          "location": "Templeton Pool",
-          "time": "8:00 PM - 9:30 PM"
+          "time": "5:00 PM - 8:00 PM"
         }
       ]
     },
     {
-      "date": "2026-11-19",
+      "date": "2026-12-31",
       "dayOfWeek": "Thursday",
       "sessions": [
         {
@@ -191,89 +156,28 @@
         {
           "name": "Public Swim -- Main Tank",
           "location": "Templeton Pool",
-          "time": "1:00 PM - 4:00 PM"
+          "time": "1:00 PM - 4:30 PM"
         },
         {
           "name": "Public Swim - Teach Pool",
           "location": "Templeton Pool",
           "time": "1:00 PM - 3:00 PM"
-        },
-        {
-          "name": "Lessons (1 Lane only)",
-          "location": "Templeton Pool",
-          "time": "3:30 PM - 7:59 PM"
-        },
-        {
-          "name": "Public Swim -- Main Tank",
-          "location": "Templeton Pool",
-          "time": "8:00 PM - 9:30 PM"
         }
       ]
     },
     {
-      "date": "2026-11-20",
-      "dayOfWeek": "Friday",
-      "sessions": [
-        {
-          "name": "Lengths",
-          "location": "Templeton Pool",
-          "time": "6:30 AM - 9:00 AM"
-        },
-        {
-          "name": "Public Swim -- Main Tank",
-          "location": "Templeton Pool",
-          "time": "9:00 AM - 12:00 PM"
-        },
-        {
-          "name": "Lengths",
-          "location": "Templeton Pool",
-          "time": "12:00 PM - 1:00 PM"
-        },
-        {
-          "name": "Public Swim -- Main Tank",
-          "location": "Templeton Pool",
-          "time": "1:00 PM - 4:00 PM"
-        },
-        {
-          "name": "Public Swim - Teach Pool",
-          "location": "Templeton Pool",
-          "time": "1:00 PM - 3:00 PM"
-        },
-        {
-          "name": "Lessons (1 Lane only)",
-          "location": "Templeton Pool",
-          "time": "3:30 PM - 6:29 PM"
-        },
-        {
-          "name": "Public Swim - Teach Pool",
-          "location": "Templeton Pool",
-          "time": "6:30 PM - 8:00 PM"
-        },
-        {
-          "name": "Public Swim -- Main Tank",
-          "location": "Templeton Pool",
-          "time": "6:30 PM - 8:00 PM"
-        }
-      ]
-    },
-    {
-      "date": "2026-11-21",
+      "date": "2027-01-02",
       "dayOfWeek": "Saturday",
       "sessions": [
         {
-          "name": "Lessons (1 Lane only)",
+          "name": "Public Swim -- Main Tank",
           "location": "Templeton Pool",
-          "time": "9:00 AM - 12:59 PM"
+          "time": "9:00 AM - 4:30 PM"
         },
         {
           "name": "Public Swim - Teach Pool",
           "location": "Templeton Pool",
-          "time": "1:00 PM - 7:30 PM"
-        },
-        {
-          "name": "Public Swim -- Main Tank",
-          "location": "Templeton Pool",
-          "time": "1:00 PM - 4:30 PM"
+          "time": "11:30 AM - 7:30 PM"
         },
         {
           "name": "Lengths",
