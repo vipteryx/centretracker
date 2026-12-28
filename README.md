@@ -127,3 +127,4 @@ npm start
 | 2026-11-13 00:36:24  | Milestone 3 (iOS): closed venue cards show "● Closed until <next opening>" with a red dot, matching open cards; removed the Closed pill and right-hand Opens column; todo.txt: ticked push of Milestone 2 |
 | 2026-11-13 01:45:59  | Records: Milestone 4 (venue logos) proposed, built, then dropped at the user's request — no code kept; todo.txt follow-up for Renfrew "1 Lane Available" sessions |
 | 2026-12-25 08:07:04 | Fix scrape workflow: pin runner to ubuntu-24.04; ubuntu-latest moved to 26.04, which Playwright 1.58.2 does not support (every run failed since 2026-11-16) |
+| 2026-12-28 16:21:42 | Delete the web app (index.html, docs/web-app.md, .claude/launch.json); the iOS app is the only client. Web app parity follow-up dropped from todo.txt |

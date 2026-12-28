@@ -10,7 +10,7 @@ Next steps
 [x] Agree Milestone 1 scope
 [x] Confirm the scrape (GitHub Actions) runs cleanly without the Aquatic Centre — manual run 43331119523 passed on 2026-11-12
 [x] Agree Milestone 2 scope
-[ ] Later milestone: web app uses the same session kinds and open rules as iOS (Milestone 2)
+[x] Later milestone: web app parity with iOS (Milestone 2) — Dropped, web app deleted
 [x] Push to GitHub so the app picks up the cleaned session names (Milestone 2)
 [ ] After the next scheduled scrape, check Templeton/Kensington/Lord Byng names stay clean (first real run of cleanSession)
 [x] Agree Milestone 3 scope

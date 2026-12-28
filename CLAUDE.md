@@ -13,7 +13,7 @@ centretracker/
 ├── .github/
 │   └── workflows/
 │       └── scrape.yml                # Scheduled GitHub Actions workflow
-├── data/                             # Shared JSON output (web + iOS)
+├── data/                             # JSON output read by the iOS app
 │   ├── pool/                         # Pool activity (one file per venue)
 │   │   ├── hillcrest.json            # Schedule data (auto-committed by CI)
 │   │   ├── hillcrest-summary.json    # Page validation metadata
@@ -31,7 +31,6 @@ centretracker/
 │   ├── scraper.js                    # Main scraper script
 │   ├── package.json                  # npm project config
 │   └── package-lock.json             # Locked dependency versions
-├── index.html                        # Web app (served by GitHub Pages from root)
 ├── ios/
 │   └── CentreTracker/                # SwiftUI iOS app
 └── .gitignore                        # Excludes node_modules/
@@ -163,16 +162,14 @@ Each `<venue>.json` contains the schedule. Alongside it the scraper auto-writes 
 
 1. Add a new constants block (`URL_*`, `OUTPUT_PATH_*`) in `scraper/scraper.js`. Use `"data/pool/<slug>.json"` for pool output.
 2. Add the new calls to the `Promise.all([...])` block.
-3. Add a venue card to `index.html` with `loadVenue("data/pool/<slug>.json", "<key>")`.
-4. Add a new `Venue` case to `ios/CentreTracker/Models/Venue.swift` with a `slug` returning `"<slug>"`.
-5. The CI workflow commits all of `data/` automatically — no workflow change needed.
+3. Add a new `Venue` case to `ios/CentreTracker/Models/Venue.swift` with a `slug` returning `"<slug>"`.
+4. The CI workflow commits all of `data/` automatically — no workflow change needed.
 
 ## Adding a New Activity
 
 1. Add scraper logic for the new activity (URL + output path `"data/<activity>/<slug>.json"`) in `scraper/scraper.js`.
 2. Add the new calls to `Promise.all([...])`.
-3. Add UI in `index.html` using `loadVenue("data/<activity>/<slug>.json", ...)`.
-4. In `ios/CentreTracker/Models/Venue.swift`, call `venue.activityURL(activity: "<activity>")` to get the URL.
+3. In `ios/CentreTracker/Models/Venue.swift`, call `venue.activityURL(activity: "<activity>")` to get the URL.
 
 ## Common Issues
 
